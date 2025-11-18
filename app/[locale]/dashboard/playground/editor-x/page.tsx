@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { SerializedEditorState } from "lexical"
+import { useState } from "react";
+import { SerializedEditorState } from "lexical";
 
-import { Editor, EditorViewer } from "@/components/blocks/editor-x"
-import { lexicalJsonToHtmlSync } from "@/components/blocks/editor-x/utils/json-to-html"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Editor, EditorViewer } from "@/components/blocks/editor-x";
+import { lexicalJsonToHtmlSync } from "@/components/blocks/editor-x/utils/json-to-html";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const initialValue = {
   root: {
@@ -18,7 +18,7 @@ export const initialValue = {
             format: 0,
             mode: "normal",
             style: "",
-            text: "Hello World 🚀",
+            text: "",
             type: "text",
             version: 1,
           },
@@ -36,31 +36,31 @@ export const initialValue = {
     type: "root",
     version: 1,
   },
-} as unknown as SerializedEditorState
+} as unknown as SerializedEditorState;
 
 export default function EditorPage() {
   const [editorContent, setEditorContent] =
-    useState<SerializedEditorState>(initialValue)
+    useState<SerializedEditorState>(initialValue);
   const [savedContent, setSavedContent] =
-    useState<SerializedEditorState | null>(null)
-  const [htmlOutput, setHtmlOutput] = useState<string>("")
+    useState<SerializedEditorState | null>(null);
+  const [htmlOutput, setHtmlOutput] = useState<string>("");
 
   // Handle content changes
   const handleContentChange = (json: SerializedEditorState) => {
-    setEditorContent(json)
-  }
+    setEditorContent(json);
+  };
 
   // Simulate save to database
   const handleSave = () => {
     if (editorContent) {
-      setSavedContent(editorContent)
-      const html = lexicalJsonToHtmlSync(editorContent)
-      setHtmlOutput(html)
-      console.log("Saved JSON:", editorContent)
-      console.log("Generated HTML:", html)
-      alert("✅ Content saved! Check console for JSON and HTML output")
+      setSavedContent(editorContent);
+      const html = lexicalJsonToHtmlSync(editorContent);
+      setHtmlOutput(html);
+      console.log("Saved JSON:", editorContent);
+      console.log("Generated HTML:", html);
+      alert("✅ Content saved! Check console for JSON and HTML output");
     }
-  }
+  };
 
   return (
     <div className="space-y-4">
@@ -102,7 +102,7 @@ export default function EditorPage() {
               <div className="text-muted-foreground text-center">
                 <p>No saved content yet.</p>
                 <p className="text-sm">
-                  Write something and click "Save & Generate HTML"
+                  Write something and click {`"Save & Generate HTML"`}
                 </p>
               </div>
             )}
@@ -128,5 +128,5 @@ export default function EditorPage() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

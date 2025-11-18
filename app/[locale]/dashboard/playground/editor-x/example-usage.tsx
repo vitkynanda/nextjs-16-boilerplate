@@ -1,62 +1,58 @@
-"use client"
+"use client";
 
-/**
- * Example Usage - Lexical Editor
- * This file demonstrates how to use the Editor and EditorViewer components
- */
+import { useState } from "react";
+import { SerializedEditorState } from "lexical";
 
-import { useState } from "react"
-import { SerializedEditorState } from "lexical"
-
-import { Editor, EditorViewer } from "@/components/blocks/editor-x"
-import { lexicalJsonToHtmlSync } from "@/components/blocks/editor-x/utils/json-to-html"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Editor, EditorViewer } from "@/components/blocks/editor-x";
+import { lexicalJsonToHtmlSync } from "@/components/blocks/editor-x/utils/json-to-html";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { initialValue } from "./page";
 
 export default function EditorUsageExample() {
   const [editorContent, setEditorContent] =
-    useState<SerializedEditorState | null>(null)
+    useState<SerializedEditorState>(initialValue);
   const [savedContent, setSavedContent] =
-    useState<SerializedEditorState | null>(null)
-  const [htmlOutput, setHtmlOutput] = useState<string>("")
+    useState<SerializedEditorState | null>(null);
+  const [htmlOutput, setHtmlOutput] = useState<string>("");
 
   // Handle content changes
   const handleContentChange = (json: SerializedEditorState) => {
-    setEditorContent(json)
-    console.log("Editor content changed:", json)
-  }
+    setEditorContent(json);
+    console.log("Editor content changed:", json);
+  };
 
   // Simulate save to database
   const handleSave = () => {
     if (editorContent) {
       // In real app, this would be an API call
-      setSavedContent(editorContent)
+      setSavedContent(editorContent);
 
       // Generate HTML version
-      const html = lexicalJsonToHtmlSync(editorContent)
-      setHtmlOutput(html)
+      const html = lexicalJsonToHtmlSync(editorContent);
+      setHtmlOutput(html);
 
-      alert("Content saved! (Check console for JSON and HTML)")
-      console.log("Saved JSON:", editorContent)
-      console.log("Generated HTML:", html)
+      alert("Content saved! (Check console for JSON and HTML)");
+      console.log("Saved JSON:", editorContent);
+      console.log("Generated HTML:", html);
     }
-  }
+  };
 
   // Simulate load from database
   const handleLoad = () => {
     if (savedContent) {
-      setEditorContent(savedContent)
-      alert("Content loaded from saved state!")
+      setEditorContent(savedContent);
+      alert("Content loaded from saved state!");
     } else {
-      alert("No saved content yet. Save something first!")
+      alert("No saved content yet. Save something first!");
     }
-  }
+  };
 
   // Clear editor
   const handleClear = () => {
-    setEditorContent(null)
-    alert("Editor cleared!")
-  }
+    setEditorContent(initialValue);
+    alert("Editor cleared!");
+  };
 
   return (
     <div className="container mx-auto space-y-4 py-8">
@@ -112,7 +108,7 @@ export default function EditorUsageExample() {
               <div className="text-muted-foreground rounded-md bg-muted p-8 text-center">
                 <p>No saved content yet.</p>
                 <p className="text-sm">
-                  Write something in the editor and click "Save Content"
+                  Write something in the editor and click {`"Save Content"`}
                 </p>
               </div>
             )}
@@ -210,5 +206,5 @@ const handleSave = async (json: SerializedEditorState) => {
         </pre>
       </div>
     </div>
-  )
+  );
 }
