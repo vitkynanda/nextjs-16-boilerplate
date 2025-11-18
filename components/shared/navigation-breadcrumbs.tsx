@@ -166,6 +166,7 @@ export function NavigationBreadcrumbs({
 
 /**
  * Compact breadcrumbs variant for mobile/small screens
+ * Shows only home icon (if multiple items) and current page
  */
 export function CompactBreadcrumbs({
   items: customItems,
@@ -176,16 +177,23 @@ export function CompactBreadcrumbs({
 }: Omit<NavigationBreadcrumbsProps, "showHome" | "maxItems" | "separator">) {
   const pathname = usePathname();
 
+  // Generate breadcrumbs using the same logic as NavigationBreadcrumbs
   const breadcrumbItems = React.useMemo(() => {
+    // Use custom items if provided
     if (customItems) {
       return customItems;
     }
+
+    // Use URL segments if requested
     if (useSegments) {
       return getBreadcrumbsFromSegments(pathname, segmentLabels);
     }
+
+    // Use navigation structure (default)
     return getBreadcrumbsFromPath(navigation.flat(), pathname);
   }, [pathname, customItems, useSegments, segmentLabels]);
 
+  // Don't render if no items
   if (breadcrumbItems.length === 0) {
     return null;
   }

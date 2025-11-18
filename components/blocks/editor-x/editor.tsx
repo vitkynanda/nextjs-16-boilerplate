@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import {
   InitialConfigType,
   LexicalComposer,
@@ -11,7 +12,12 @@ import { editorTheme } from "@/components/editor/themes/editor-theme"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import { nodes } from "./nodes"
-import { Plugins } from "./plugins"
+
+// Dynamic import Plugins to ensure client-side only rendering
+const Plugins = dynamic(
+  () => import("./plugins").then((mod) => mod.Plugins),
+  { ssr: false }
+)
 
 const editorConfig: InitialConfigType = {
   namespace: "Editor",

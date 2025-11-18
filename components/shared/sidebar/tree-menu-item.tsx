@@ -9,6 +9,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
+  SidebarGroupLabel,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NAV_TYPE_TITLE } from "@/constants/navigation";
 import type { TreeMenuItem } from "@/lib/navigation-transformer";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 // Re-export the type for convenience
 export type { TreeMenuItem };
@@ -39,13 +40,7 @@ export function TreeMenuItemComponent({
   const hasChildren = item.items && item.items.length > 0;
 
   if (item.type === NAV_TYPE_TITLE) {
-    return (
-      <SidebarMenuItem>
-        <div className="px-2 py-1.5 text-xs font-semibold text-sidebar-foreground/70">
-          {title}
-        </div>
-      </SidebarMenuItem>
-    );
+    return <SidebarGroupLabel>{title}</SidebarGroupLabel>;
   }
 
   // If the item has children, render as collapsible
