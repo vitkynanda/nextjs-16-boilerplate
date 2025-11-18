@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "title": "Next.js Boilerplate",
+    "description": "A starter template for Next.js projects with TypeScript, Tailwind CSS, and more.",
+    "welcome": "Welcome to Next.js Boilerplate!",
+    "keywords": "Next.js, Boilerplate, Template, TypeScript, Tailwind CSS "
+  },
+  "navigation": {
+    "platform": "Platform",
+    "playground": {
+      "playground": "Playground",
+      "history": "History",
+      "starred": {
+        "starred": "Starred",
+        "test": "Test"
+      },
+      "settings": "Settings"
+    }
+  }
+}

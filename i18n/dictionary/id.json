@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "title": "Next.js Boilerplate",
+    "description": "Template awal untuk proyek Next.js dengan TypeScript, Tailwind CSS, dan lainnya.",
+    "welcome": "Selamat datang di Next.js Boilerplate!",
+    "keywords": "Next.js, Boilerplate, Template, TypeScript, Tailwind CSS "
+  },
+  "navigation": {
+    "platform": "Platform",
+    "playground": {
+      "playground": "Playground",
+      "history": "Riwayat",
+      "starred": {
+        "starred": "Berbintang",
+        "test": "Tes"
+      },
+      "settings": "Pengaturan"
+    }
+  }
+}
