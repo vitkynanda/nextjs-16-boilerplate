@@ -10,7 +10,7 @@ import LanguageSwitcher from "../language-switcher";
 
 const Header = () => {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-background/80 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex flex-1 items-center justify-between gap-2">
         <div className="flex items-center gap-2 px-2 sm:px-4">
           <SidebarTrigger className="-ml-1" />

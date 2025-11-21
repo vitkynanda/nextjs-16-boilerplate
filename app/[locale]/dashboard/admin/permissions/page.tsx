@@ -1,25 +1,12 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { rbacService } from "@/services/rbac-service";
+import { DataTable } from "@/components/data-table";
+import { columns, PermissionGroup } from "@/components/admin/permissions/columns";
+import { PermissionsTableToolbar } from "@/components/admin/permissions/permissions-table-toolbar";
+import { PermissionList } from "@/components/admin/permissions/permission-list";
+import { rbacService, Permission } from "@/services/rbac-service";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Plus, Edit, Trash2 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Plus } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -32,28 +19,45 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { getExpandedRowModel } from "@tanstack/react-table";
+
+// Group permissions by resource
+const groupPermissionsByResource = (permissions: Permission[]): PermissionGroup[] => {
+  const grouped = permissions.reduce((acc, permission) => {
+    const resource = permission.resource;
+    if (!acc[resource]) {
+      acc[resource] = [];
+    }
+    acc[resource].push(permission);
+    return acc;
+  }, {} as Record<string, Permission[]>);
+
+  return Object.entries(grouped).map(([resource, perms]) => ({
+    resource,
+    permissions: perms,
+    count: perms.length,
+  }));
+};
+
+const fetchPermissions = async (queryString: string) => {
+  console.log(queryString);
+  const permissions = await rbacService.getPermissions();
+  const grouped = groupPermissionsByResource(permissions);
+  return {
+    data: grouped,
+    pagination: null,
+  };
+};
+
+// Expanded row component showing permissions list
+function ExpandedRow({ row }: { row: any }) {
+  const group = row.original as PermissionGroup;
+  return <PermissionList permissions={group.permissions} />;
+}
 
 export default function PermissionsPage() {
-  const { data: permissions, isLoading } = useQuery({
-    queryKey: ["permissions"],
-    queryFn: rbacService.getPermissions,
-  });
-
-  const queryClient = useQueryClient();
-
-  const { mutate: deletePermission } = useMutation({
-    mutationFn: rbacService.deletePermission,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["permissions"] });
-      toast.success("Permission deleted successfully");
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.error || "Failed to delete permission");
-    },
-  });
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -68,79 +72,22 @@ export default function PermissionsPage() {
         <CreatePermissionDialog />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Permissions</CardTitle>
-          <CardDescription>
-            List of all permissions in the system.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Display Name</TableHead>
-                  <TableHead>Resource</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {permissions?.map((permission) => (
-                  <TableRow key={permission.id}>
-                    <TableCell className="font-medium">
-                      {permission.name}
-                    </TableCell>
-                    <TableCell>{permission.displayName}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{permission.resource}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{permission.action}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <EditPermissionDialog permission={permission} />
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                "Are you sure you want to delete this permission?"
-                              )
-                            ) {
-                              deletePermission(permission.id);
-                            }
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {permissions?.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8">
-                      No permissions found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <DataTable
+        columns={columns}
+        fetchFunction={fetchPermissions}
+        queryKey="permissions-table"
+        tableName="permissions-table"
+        Toolbar={PermissionsTableToolbar}
+        defaultServerSide={false}
+        enableServerSide={false}
+        pageSize={10}
+        SubComponent={ExpandedRow}
+        tableProps={{
+          getExpandedRowModel: getExpandedRowModel(),
+          getRowCanExpand: () => true,
+          autoResetExpanded: false,
+        }}
+      />
     </div>
   );
 }
@@ -159,7 +106,7 @@ function CreatePermissionDialog() {
   const { mutate, isPending } = useMutation({
     mutationFn: rbacService.createPermission,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["permissions"] });
+      queryClient.invalidateQueries({ queryKey: ["permissions-table"] });
       setOpen(false);
       toast.success("Permission created successfully");
       setFormData({
@@ -260,115 +207,6 @@ function CreatePermissionDialog() {
           <DialogFooter>
             <Button type="submit" disabled={isPending}>
               {isPending ? "Creating..." : "Create Permission"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function EditPermissionDialog({ permission }: { permission: any }) {
-  const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
-  const [formData, setFormData] = useState({
-    name: permission.name,
-    displayName: permission.displayName,
-    description: permission.description || "",
-    resource: permission.resource,
-    action: permission.action,
-  });
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: any) =>
-      rbacService.updatePermission(permission.id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["permissions"] });
-      setOpen(false);
-      toast.success("Permission updated successfully");
-    },
-    onError: () => {
-      toast.error("Failed to update permission");
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    mutate(formData);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
-          <Edit className="h-4 w-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Permission</DialogTitle>
-          <DialogDescription>Update permission details.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid gap-2">
-            <Label htmlFor="name">Name (Unique ID)</Label>
-            <Input
-              id="name"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              required
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="displayName">Display Name</Label>
-            <Input
-              id="displayName"
-              value={formData.displayName}
-              onChange={(e) =>
-                setFormData({ ...formData, displayName: e.target.value })
-              }
-              required
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="resource">Resource</Label>
-              <Input
-                id="resource"
-                value={formData.resource}
-                onChange={(e) =>
-                  setFormData({ ...formData, resource: e.target.value })
-                }
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="action">Action</Label>
-              <Input
-                id="action"
-                value={formData.action}
-                onChange={(e) =>
-                  setFormData({ ...formData, action: e.target.value })
-                }
-                required
-              />
-            </div>
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="description">Description</Label>
-            <Input
-              id="description"
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-            />
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </form>

@@ -2,7 +2,11 @@
   "permissions": {
     "allow": [
       "Bash(npx shadcn@latest add breadcrumb)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(mkdir:*)",
+      "Bash(npm install:*)",
+      "Bash(test:*)",
+      "Bash(npm run lint)"
     ],
     "deny": [],
     "ask": []
