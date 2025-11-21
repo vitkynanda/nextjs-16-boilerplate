@@ -5,18 +5,28 @@ import { auth } from "./lib/auth";
 
 const intlMiddleware = createMiddleware(routing);
 
-// Routes yang memerlukan authentication
 const protectedRoutes = ["/dashboard"];
 
-// Public routes yang tidak memerlukan auth
-const publicRoutes = ["/auth"];
+const authRoutes = ["/auth"];
 
-function isPublicRoute(pathname: string): boolean {
-  return publicRoutes.some((route) => pathname.startsWith(route));
+function getPathnameWithoutLocale(pathname: string) {
+  const locales = routing.locales;
+  for (const locale of locales) {
+    if (pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`) {
+      return pathname.replace(`/${locale}`, "") || "/";
+    }
+  }
+  return pathname;
+}
+
+function isAuthRoute(pathname: string): boolean {
+  const cleanPath = getPathnameWithoutLocale(pathname);
+  return authRoutes.some((route) => cleanPath.startsWith(route));
 }
 
 function isProtectedRoute(pathname: string): boolean {
-  return protectedRoutes.some((route) => pathname.startsWith(route));
+  const cleanPath = getPathnameWithoutLocale(pathname);
+  return protectedRoutes.some((route) => cleanPath.startsWith(route));
 }
 
 export default async function proxy(request: NextRequest) {
@@ -28,37 +38,23 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(dashboardUrl);
   }
 
-  console.log(
-    isProtectedRoute(pathname),
-    await auth.api.getSession({
-      headers: request.headers,
-    })
-  );
+  const session = await auth.api.getSession({
+    headers: request.headers,
+  });
 
-  if (isPublicRoute(pathname)) {
-    return intlMiddleware(request);
+  const isAuth = isAuthRoute(pathname);
+  const isProtected = isProtectedRoute(pathname);
+
+  // Jika user sudah login dan mencoba akses halaman auth (sign-in, sign-up, etc), redirect ke dashboard
+  if (isAuth && session) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if (isProtectedRoute(pathname)) {
-    try {
-      const session = await auth.api.getSession({
-        headers: request.headers,
-      });
-      if (!session) {
-        const signInUrl = new URL("/auth/sign-in", request.url);
-        signInUrl.searchParams.set("callbackUrl", pathname);
-        return NextResponse.redirect(signInUrl);
-      }
-
-      // Continue with intl middleware
-      return intlMiddleware(request);
-    } catch (error) {
-      console.error("Middleware auth error:", error);
-      // Redirect to sign in on error
-      const signInUrl = new URL("/auth/sign-in", request.url);
-      signInUrl.searchParams.set("callbackUrl", pathname);
-      return NextResponse.redirect(signInUrl);
-    }
+  // Jika user belum login dan mencoba akses halaman protected, redirect ke sign-in
+  if (isProtected && !session) {
+    const signInUrl = new URL("/auth/sign-in", request.url);
+    signInUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(signInUrl);
   }
 
   return intlMiddleware(request);

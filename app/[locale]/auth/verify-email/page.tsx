@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -15,58 +15,48 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { CheckCircle2, XCircle, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState<
-    "loading" | "success" | "error" | "pending"
-  >("pending");
-  const [message, setMessage] = useState("");
+  const token = useMemo(() => searchParams.get("token"), [searchParams]);
 
-  const verifyEmail = async (token: string) => {
-    setStatus("loading");
-
-    try {
+  const {
+    mutate: verifyEmail,
+    status,
+    error,
+  } = useMutation({
+    mutationFn: async (token: string) => {
       const { data, error } = await authClient.verifyEmail({
         query: {
           token,
         },
       });
 
-      console.log(data);
-
       if (error) {
-        setStatus("error");
-        setMessage(error.message || "Failed to verify email");
-        toast.error(error.message || "Failed to verify email");
-        return;
+        throw new Error(error.message || "Failed to verify email");
       }
 
-      setStatus("success");
-      setMessage("Your email has been verified successfully!");
+      return data;
+    },
+    onSuccess: () => {
       toast.success("Email verified successfully!");
-
-      // Redirect to home after 2 seconds
       setTimeout(() => {
         router.push("/");
         router.refresh();
       }, 2000);
-    } catch (error: any) {
-      setStatus("error");
-      setMessage(error.message || "An error occurred");
-      toast.error(error.message || "An error occurred");
-    }
-  };
-
-  const token = useMemo(() => searchParams.get("token"), [searchParams]);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   useEffect(() => {
     if (token) {
       verifyEmail(token);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, verifyEmail]);
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
@@ -77,7 +67,7 @@ export default function VerifyEmailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {status === "pending" && (
+          {!token && (
             <div className="flex flex-col items-center space-y-4 py-8">
               <div className="rounded-full bg-primary/10 p-4">
                 <Mail className="h-12 w-12 text-primary" />
@@ -92,7 +82,7 @@ export default function VerifyEmailPage() {
             </div>
           )}
 
-          {status === "loading" && (
+          {status === "pending" && token && (
             <div className="flex flex-col items-center space-y-4 py-8">
               <Spinner className="h-12 w-12" />
               <p className="text-sm text-muted-foreground">
@@ -110,7 +100,9 @@ export default function VerifyEmailPage() {
                 <h3 className="font-semibold text-green-600 dark:text-green-400">
                   Success!
                 </h3>
-                <p className="text-sm text-muted-foreground">{message}</p>
+                <p className="text-sm text-muted-foreground">
+                  Your email has been verified successfully!
+                </p>
                 <p className="text-xs text-muted-foreground">
                   Redirecting you to home page...
                 </p>
@@ -127,7 +119,9 @@ export default function VerifyEmailPage() {
                 <h3 className="font-semibold text-red-600 dark:text-red-400">
                   Verification Failed
                 </h3>
-                <p className="text-sm text-muted-foreground">{message}</p>
+                <p className="text-sm text-muted-foreground">
+                  {error?.message || "An error occurred"}
+                </p>
               </div>
             </div>
           )}
@@ -138,7 +132,7 @@ export default function VerifyEmailPage() {
               <Link href="/auth/sign-in">Back to Sign In</Link>
             </Button>
           )}
-          {status === "pending" && (
+          {!token && (
             <div className="text-sm text-center text-muted-foreground">
               Didn&apos;t receive the email?{" "}
               <Link

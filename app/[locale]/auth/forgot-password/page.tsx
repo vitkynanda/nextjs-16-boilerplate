@@ -5,7 +5,6 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -16,36 +15,58 @@ import {
 } from "@/components/ui/card";
 import { toast } from "sonner";
 import { ArrowLeft, Mail } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  forgotPasswordSchema,
+  type ForgotPasswordValues,
+} from "@/lib/validations/auth";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useMutation } from "@tanstack/react-query";
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [sentEmail, setSentEmail] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+  const form = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: "",
+    },
+  });
 
-    try {
+  const { mutate: sendResetLink, isPending } = useMutation({
+    mutationFn: async (values: ForgotPasswordValues) => {
       const { data, error } = await authClient.forgetPassword({
-        email,
+        email: values.email,
         redirectTo: "/auth/reset-password",
       });
 
-      console.log(data);
-
       if (error) {
-        toast.error(error.message || "Failed to send reset email");
-        return;
+        throw new Error(error.message || "Failed to send reset email");
       }
 
+      return { data, email: values.email };
+    },
+    onSuccess: ({ email }) => {
+      setSentEmail(email);
       setEmailSent(true);
       toast.success("Password reset email sent!");
-    } catch (error: any) {
-      toast.error(error.message || "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onSubmit = (values: ForgotPasswordValues) => {
+    sendResetLink(values);
   };
 
   if (emailSent) {
@@ -65,7 +86,9 @@ export default function ForgotPasswordPage() {
               <div className="space-y-2 text-center">
                 <p className="text-sm text-muted-foreground">
                   We&apos;ve sent a password reset link to{" "}
-                  <span className="font-medium text-foreground">{email}</span>
+                  <span className="font-medium text-foreground">
+                    {sentEmail}
+                  </span>
                 </p>
                 <p className="text-sm text-muted-foreground">
                   Click the link in the email to reset your password.
@@ -105,33 +128,41 @@ export default function ForgotPasswordPage() {
             your password
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={isLoading}
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="m@example.com"
+                        type="email"
+                        disabled={isPending}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-4 mt-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Sending..." : "Send Reset Link"}
-            </Button>
-            <Button asChild variant="ghost" className="w-full">
-              <Link href="/auth/sign-in">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Sign In
-              </Link>
-            </Button>
-          </CardFooter>
-        </form>
+              <Button type="submit" className="w-full" disabled={isPending}>
+                {isPending ? "Sending..." : "Send Reset Link"}
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <Button asChild variant="ghost" className="w-full">
+            <Link href="/auth/sign-in">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Sign In
+            </Link>
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   );
