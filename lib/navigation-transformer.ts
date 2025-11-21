@@ -1,5 +1,11 @@
-import { NAV_TYPE_TITLE } from "@/constants/navigation";
+import {
+  NAV_TYPE_TITLE,
+  NAV_TYPE_ITEM,
+  NAV_TYPE_COLLAPSE,
+} from "@/constants/navigation";
 import type { LucideIcon } from "lucide-react";
+import { MenuItem } from "@/services/rbac-service";
+import { getIcon } from "@/lib/icons";
 
 /**
  * Navigation item structure from centralized navigation
@@ -333,7 +339,9 @@ export function getBreadcrumbsFromPath(
       // Determine the URL for breadcrumb link
       // If item has children, link to the first child instead of parent
       const hasChildren = item.childs && item.childs.length > 0;
-      const breadcrumbUrl = hasChildren ? getFirstChildUrl(item) || item.url : item.url;
+      const breadcrumbUrl = hasChildren
+        ? getFirstChildUrl(item) || item.url
+        : item.url;
 
       // Add current item to breadcrumbs (hanya yang punya URL)
       breadcrumbs.push({
@@ -399,4 +407,37 @@ function formatSegmentLabel(segment: string): string {
     .split("-")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+/**
+ * Transform API MenuItems to NavigationItems
+ */
+export function transformMenuItemsToNavigationItems(
+  menuItems: MenuItem[]
+): NavigationItem[] {
+  return menuItems.map((item) => {
+    const hasChildren = item.children && item.children.length > 0;
+
+    // Infer type
+    let type = NAV_TYPE_ITEM;
+    if (hasChildren) {
+      type = NAV_TYPE_COLLAPSE;
+    }
+    // If it is a root item (no parent) and has no path, it might be a TITLE
+    if (!item.parentId && !item.path && !item.icon) {
+      type = NAV_TYPE_TITLE;
+    }
+
+    return {
+      title: item.displayName,
+      transKey: item.metadata?.transKey || item.name, // Use metadata.transKey if available, fallback to name
+      type: type,
+      url: item.path,
+      icon: getIcon(item.icon),
+      isActive: item.isActive,
+      childs: hasChildren
+        ? transformMenuItemsToNavigationItems(item.children!)
+        : undefined,
+    };
+  });
 }

@@ -7,6 +7,7 @@
   },
   "navigation": {
     "platform": "Platform",
+    "administration": "Administrasi",
     "playground": {
       "playground": "Playground",
       "history": "Riwayat",
@@ -15,6 +16,12 @@
         "test": "Tes"
       },
       "settings": "Pengaturan"
+    },
+    "admin": {
+      "admin": "Panel Admin",
+      "users": "Pengguna",
+      "roles": "Peran",
+      "permissions": "Izin"
     }
   }
 }

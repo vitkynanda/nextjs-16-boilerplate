@@ -10,7 +10,8 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx db/seed-rbac.ts"
+    "db:seed": "tsx db/seed-rbac.ts",
+    "db:clean": "tsx db/clean.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

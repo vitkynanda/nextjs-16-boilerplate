@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMenus, MenuItem } from "@/hooks/use-rbac";
+import { useMenus, type MenuItem as MenuItemType } from "@/hooks/use-rbac";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -13,7 +13,10 @@ interface NavigationProps {
   orientation?: "vertical" | "horizontal";
 }
 
-export function Navigation({ className, orientation = "vertical" }: NavigationProps) {
+export function Navigation({
+  className,
+  orientation = "vertical",
+}: NavigationProps) {
   const { menus, isLoading } = useMenus();
   const pathname = usePathname();
 
@@ -28,7 +31,12 @@ export function Navigation({ className, orientation = "vertical" }: NavigationPr
   }
 
   return (
-    <nav className={cn(orientation === "vertical" ? "space-y-1" : "flex gap-2", className)}>
+    <nav
+      className={cn(
+        orientation === "vertical" ? "space-y-1" : "flex gap-2",
+        className
+      )}
+    >
       {menus.map((menu) => (
         <MenuItem key={menu.id} item={menu} pathname={pathname} />
       ))}
@@ -36,7 +44,13 @@ export function Navigation({ className, orientation = "vertical" }: NavigationPr
   );
 }
 
-function MenuItem({ item, pathname }: { item: MenuItem; pathname: string }) {
+function MenuItem({
+  item,
+  pathname,
+}: {
+  item: MenuItemType;
+  pathname: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const hasChildren = item.children && item.children.length > 0;
   const isActive = pathname === item.path;
@@ -97,7 +111,7 @@ function MenuItem({ item, pathname }: { item: MenuItem; pathname: string }) {
 
       {hasChildren && isOpen && (
         <div className="ml-4 mt-1 space-y-1 border-l pl-2">
-          {item.children.map((child) => (
+          {item.children!.map((child) => (
             <MenuItem key={child.id} item={child} pathname={pathname} />
           ))}
         </div>

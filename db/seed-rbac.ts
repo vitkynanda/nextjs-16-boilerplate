@@ -45,31 +45,150 @@ const roles = [
 
 const permissions = [
   // User permissions
-  { id: nanoid(), name: "users.create", displayName: "Create Users", description: "Create new users", resource: "users", action: "create" },
-  { id: nanoid(), name: "users.read", displayName: "Read Users", description: "View user information", resource: "users", action: "read" },
-  { id: nanoid(), name: "users.update", displayName: "Update Users", description: "Update user information", resource: "users", action: "update" },
-  { id: nanoid(), name: "users.delete", displayName: "Delete Users", description: "Delete users", resource: "users", action: "delete" },
+  {
+    id: nanoid(),
+    name: "users.create",
+    displayName: "Create Users",
+    description: "Create new users",
+    resource: "users",
+    action: "create",
+  },
+  {
+    id: nanoid(),
+    name: "users.read",
+    displayName: "Read Users",
+    description: "View user information",
+    resource: "users",
+    action: "read",
+  },
+  {
+    id: nanoid(),
+    name: "users.update",
+    displayName: "Update Users",
+    description: "Update user information",
+    resource: "users",
+    action: "update",
+  },
+  {
+    id: nanoid(),
+    name: "users.delete",
+    displayName: "Delete Users",
+    description: "Delete users",
+    resource: "users",
+    action: "delete",
+  },
 
   // Role permissions
-  { id: nanoid(), name: "roles.create", displayName: "Create Roles", description: "Create new roles", resource: "roles", action: "create" },
-  { id: nanoid(), name: "roles.read", displayName: "Read Roles", description: "View role information", resource: "roles", action: "read" },
-  { id: nanoid(), name: "roles.update", displayName: "Update Roles", description: "Update role information", resource: "roles", action: "update" },
-  { id: nanoid(), name: "roles.delete", displayName: "Delete Roles", description: "Delete roles", resource: "roles", action: "delete" },
+  {
+    id: nanoid(),
+    name: "roles.create",
+    displayName: "Create Roles",
+    description: "Create new roles",
+    resource: "roles",
+    action: "create",
+  },
+  {
+    id: nanoid(),
+    name: "roles.read",
+    displayName: "Read Roles",
+    description: "View role information",
+    resource: "roles",
+    action: "read",
+  },
+  {
+    id: nanoid(),
+    name: "roles.update",
+    displayName: "Update Roles",
+    description: "Update role information",
+    resource: "roles",
+    action: "update",
+  },
+  {
+    id: nanoid(),
+    name: "roles.delete",
+    displayName: "Delete Roles",
+    description: "Delete roles",
+    resource: "roles",
+    action: "delete",
+  },
 
   // Permission permissions
-  { id: nanoid(), name: "permissions.create", displayName: "Create Permissions", description: "Create new permissions", resource: "permissions", action: "create" },
-  { id: nanoid(), name: "permissions.read", displayName: "Read Permissions", description: "View permission information", resource: "permissions", action: "read" },
-  { id: nanoid(), name: "permissions.update", displayName: "Update Permissions", description: "Update permission information", resource: "permissions", action: "update" },
-  { id: nanoid(), name: "permissions.delete", displayName: "Delete Permissions", description: "Delete permissions", resource: "permissions", action: "delete" },
+  {
+    id: nanoid(),
+    name: "permissions.create",
+    displayName: "Create Permissions",
+    description: "Create new permissions",
+    resource: "permissions",
+    action: "create",
+  },
+  {
+    id: nanoid(),
+    name: "permissions.read",
+    displayName: "Read Permissions",
+    description: "View permission information",
+    resource: "permissions",
+    action: "read",
+  },
+  {
+    id: nanoid(),
+    name: "permissions.update",
+    displayName: "Update Permissions",
+    description: "Update permission information",
+    resource: "permissions",
+    action: "update",
+  },
+  {
+    id: nanoid(),
+    name: "permissions.delete",
+    displayName: "Delete Permissions",
+    description: "Delete permissions",
+    resource: "permissions",
+    action: "delete",
+  },
 
   // Playground permissions
-  { id: nanoid(), name: "playground.view", displayName: "View Playground", description: "Access playground", resource: "playground", action: "view" },
-  { id: nanoid(), name: "playground.history", displayName: "View History", description: "View playground history", resource: "playground", action: "history" },
-  { id: nanoid(), name: "playground.starred", displayName: "View Starred", description: "View starred items", resource: "playground", action: "starred" },
-  { id: nanoid(), name: "playground.settings", displayName: "Manage Settings", description: "Manage playground settings", resource: "playground", action: "settings" },
+  {
+    id: nanoid(),
+    name: "playground.view",
+    displayName: "View Playground",
+    description: "Access playground",
+    resource: "playground",
+    action: "view",
+  },
+  {
+    id: nanoid(),
+    name: "playground.history",
+    displayName: "View History",
+    description: "View playground history",
+    resource: "playground",
+    action: "history",
+  },
+  {
+    id: nanoid(),
+    name: "playground.starred",
+    displayName: "View Starred",
+    description: "View starred items",
+    resource: "playground",
+    action: "starred",
+  },
+  {
+    id: nanoid(),
+    name: "playground.settings",
+    displayName: "Manage Settings",
+    description: "Manage playground settings",
+    resource: "playground",
+    action: "settings",
+  },
 
   // Dashboard permissions
-  { id: nanoid(), name: "dashboard.view", displayName: "View Dashboard", description: "Access dashboard", resource: "dashboard", action: "view" },
+  {
+    id: nanoid(),
+    name: "dashboard.view",
+    displayName: "View Dashboard",
+    description: "Access dashboard",
+    resource: "dashboard",
+    action: "view",
+  },
 ];
 
 // Menu items - disesuaikan dengan struktur existing navigation
@@ -84,7 +203,7 @@ const platformTitle = {
   parentId: null,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_TITLE", transKey: "navigation.platform" }
+  metadata: { type: "NAV_TYPE_TITLE", transKey: "navigation.platform" },
 };
 
 const playground = {
@@ -98,7 +217,10 @@ const playground = {
   parentId: null,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_COLLAPSE", transKey: "navigation.playground.playground" }
+  metadata: {
+    type: "NAV_TYPE_COLLAPSE",
+    transKey: "navigation.playground.playground",
+  },
 };
 
 const playgroundHistory = {
@@ -112,7 +234,10 @@ const playgroundHistory = {
   parentId: playground.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.playground.history" }
+  metadata: {
+    type: "NAV_TYPE_ITEM",
+    transKey: "navigation.playground.history",
+  },
 };
 
 const playgroundStarred = {
@@ -126,7 +251,10 @@ const playgroundStarred = {
   parentId: playground.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_COLLAPSE", transKey: "navigation.playground.starred.starred" }
+  metadata: {
+    type: "NAV_TYPE_COLLAPSE",
+    transKey: "navigation.playground.starred.starred",
+  },
 };
 
 const playgroundStarredTest = {
@@ -140,7 +268,10 @@ const playgroundStarredTest = {
   parentId: playgroundStarred.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.playground.starred.test" }
+  metadata: {
+    type: "NAV_TYPE_ITEM",
+    transKey: "navigation.playground.starred.test",
+  },
 };
 
 const playgroundSettings = {
@@ -154,7 +285,10 @@ const playgroundSettings = {
   parentId: playground.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.playground.settings" }
+  metadata: {
+    type: "NAV_TYPE_ITEM",
+    transKey: "navigation.playground.settings",
+  },
 };
 
 // Admin section
@@ -169,7 +303,7 @@ const adminTitle = {
   parentId: null,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_TITLE", transKey: "navigation.administration" }
+  metadata: { type: "NAV_TYPE_TITLE", transKey: "navigation.administration" },
 };
 
 const adminPanel = {
@@ -183,7 +317,7 @@ const adminPanel = {
   parentId: null,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_COLLAPSE", transKey: "navigation.admin.admin" }
+  metadata: { type: "NAV_TYPE_COLLAPSE", transKey: "navigation.admin.admin" },
 };
 
 const adminUsers = {
@@ -197,7 +331,7 @@ const adminUsers = {
   parentId: adminPanel.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.users" }
+  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.users" },
 };
 
 const adminRoles = {
@@ -211,7 +345,7 @@ const adminRoles = {
   parentId: adminPanel.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.roles" }
+  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.roles" },
 };
 
 const adminPermissions = {
@@ -225,7 +359,7 @@ const adminPermissions = {
   parentId: adminPanel.id,
   isActive: true,
   isExternal: false,
-  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.permissions" }
+  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.permissions" },
 };
 
 const menus = [
@@ -247,53 +381,65 @@ const menus = [
 const rolePermissionMapping = {
   admin: [
     // All permissions
-    ...permissions.map(p => p.name)
+    ...permissions.map((p) => p.name),
   ],
   manager: [
-    "users.read", "users.update",
+    "users.read",
+    "users.update",
     "roles.read",
     "permissions.read",
-    "playground.view", "playground.history", "playground.starred",
+    "playground.view",
+    "playground.history",
+    "playground.starred",
     "dashboard.view",
   ],
   editor: [
     "users.read",
-    "playground.view", "playground.history", "playground.starred",
-    "dashboard.view",
-  ],
-  viewer: [
-    "playground.view", "playground.history",
-    "dashboard.view",
-  ],
-  user: [
     "playground.view",
+    "playground.history",
+    "playground.starred",
     "dashboard.view",
   ],
+  viewer: ["playground.view", "playground.history", "dashboard.view"],
+  user: ["playground.view", "dashboard.view"],
 };
 
 // ==================== Role-Menu Mapping ====================
 
 const roleMenuMapping = {
   admin: [
-    "platform-title", "playground", "playground-history", "playground-starred",
-    "playground-starred-test", "playground-settings",
-    "admin-title", "admin", "admin-users", "admin-roles", "admin-permissions"
+    "platform-title",
+    "playground",
+    "playground-history",
+    "playground-starred",
+    "playground-starred-test",
+    "playground-settings",
+    "admin-title",
+    "admin",
+    "admin-users",
+    "admin-roles",
+    "admin-permissions",
   ],
   manager: [
-    "platform-title", "playground", "playground-history", "playground-starred",
-    "playground-starred-test", "playground-settings",
-    "admin-title", "admin", "admin-users"
+    "platform-title",
+    "playground",
+    "playground-history",
+    "playground-starred",
+    "playground-starred-test",
+    "playground-settings",
+    "admin-title",
+    "admin",
+    "admin-users",
   ],
   editor: [
-    "platform-title", "playground", "playground-history", "playground-starred",
-    "playground-starred-test"
+    "platform-title",
+    "playground",
+    "playground-history",
+    "playground-starred",
+    "playground-starred-test",
   ],
-  viewer: [
-    "platform-title", "playground", "playground-history"
-  ],
-  user: [
-    "platform-title", "playground"
-  ],
+  viewer: ["platform-title", "playground", "playground-history"],
+  user: ["platform-title", "playground"],
 };
 
 // ==================== Seed Function ====================
@@ -319,13 +465,13 @@ async function seed() {
 
     // Assign permissions to roles
     console.log("📝 Assigning permissions to roles...");
-    const rolePermissionData = [];
+    const rolePermissionData: { roleId: string; permissionId: string }[] = [];
     for (const [roleName, permNames] of Object.entries(rolePermissionMapping)) {
-      const roleData = roles.find(r => r.name === roleName);
+      const roleData = roles.find((r) => r.name === roleName);
       if (!roleData) continue;
 
       for (const permName of permNames) {
-        const permData = permissions.find(p => p.name === permName);
+        const permData = permissions.find((p) => p.name === permName);
         if (!permData) continue;
 
         rolePermissionData.push({
@@ -334,18 +480,25 @@ async function seed() {
         });
       }
     }
-    await db.insert(rolePermission).values(rolePermissionData).onConflictDoNothing();
-    console.log(`✅ Assigned ${rolePermissionData.length} permissions to roles`);
+    if (rolePermissionData.length > 0) {
+      await db
+        .insert(rolePermission)
+        .values(rolePermissionData)
+        .onConflictDoNothing();
+    }
+    console.log(
+      `✅ Assigned ${rolePermissionData.length} permissions to roles`
+    );
 
     // Assign menus to roles
     console.log("📝 Assigning menus to roles...");
-    const menuRoleData = [];
+    const menuRoleData: { roleId: string; menuId: string }[] = [];
     for (const [roleName, menuNames] of Object.entries(roleMenuMapping)) {
-      const roleData = roles.find(r => r.name === roleName);
+      const roleData = roles.find((r) => r.name === roleName);
       if (!roleData) continue;
 
       for (const menuName of menuNames) {
-        const menuData = menus.find(m => m.name === menuName);
+        const menuData = menus.find((m) => m.name === menuName);
         if (!menuData) continue;
 
         menuRoleData.push({
@@ -354,7 +507,9 @@ async function seed() {
         });
       }
     }
-    await db.insert(menuRole).values(menuRoleData).onConflictDoNothing();
+    if (menuRoleData.length > 0) {
+      await db.insert(menuRole).values(menuRoleData).onConflictDoNothing();
+    }
     console.log(`✅ Assigned ${menuRoleData.length} menus to roles`);
 
     console.log("🎉 RBAC seed completed successfully!");
