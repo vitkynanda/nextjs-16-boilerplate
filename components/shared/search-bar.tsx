@@ -13,12 +13,13 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { navigation } from "@/navigation";
 import { groupNavigationForSearch } from "@/lib/navigation-transformer";
 import type {
   SearchItem as NavSearchItem,
   SearchGroup,
 } from "@/lib/navigation-transformer";
+import { useNavigation } from "@/hooks/use-navigation";
+import { useTranslations } from "next-intl";
 
 interface SearchBarProps {
   groups?: SearchGroup[];
@@ -28,19 +29,22 @@ interface SearchBarProps {
   className?: string;
 }
 
-// Get default groups from centralized navigation
-// Groups automatically generated based on NAV_TYPE_TITLE items
-const defaultGroups = groupNavigationForSearch(navigation.flat());
-
 export function SearchBar({
   className,
-  groups = defaultGroups,
+  groups: propGroups,
   placeholder = "Search...",
   searchPlaceholder = "Type a command or search...",
   emptyMessage = "No results found.",
 }: SearchBarProps) {
   const [open, setOpen] = React.useState(false);
   const router = useRouter();
+  const t = useTranslations();
+  const { navigation: dynamicNavigation } = useNavigation();
+
+  const groups = React.useMemo(() => {
+    if (propGroups) return propGroups;
+    return groupNavigationForSearch(dynamicNavigation);
+  }, [propGroups, dynamicNavigation]);
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -80,7 +84,10 @@ export function SearchBar({
         <CommandList>
           <CommandEmpty>{emptyMessage}</CommandEmpty>
           {groups.map((group) => (
-            <CommandGroup key={group.heading} heading={group.heading}>
+            <CommandGroup
+              key={group.heading}
+              heading={group.transKey ? t(group.transKey) : group.heading}
+            >
               {group.items.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -90,7 +97,7 @@ export function SearchBar({
                     className="cursor-pointer"
                   >
                     {Icon && <Icon className="mr-2 h-4 w-4" />}
-                    <span>{item.label}</span>
+                    <span>{item.transKey ? t(item.transKey) : item.label}</span>
                   </CommandItem>
                 );
               })}

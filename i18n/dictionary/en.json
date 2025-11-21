@@ -21,7 +21,8 @@
       "admin": "Admin Panel",
       "users": "Users",
       "roles": "Roles",
-      "permissions": "Permissions"
+      "permissions": "Permissions",
+      "menus": "Menus"
     }
   }
 }

@@ -21,7 +21,8 @@
       "admin": "Panel Admin",
       "users": "Pengguna",
       "roles": "Peran",
-      "permissions": "Izin"
+      "permissions": "Izin",
+      "menus": "Menu"
     }
   }
 }

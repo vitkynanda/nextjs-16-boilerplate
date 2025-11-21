@@ -5,7 +5,15 @@ import { nanoid } from "nanoid";
 
 export async function GET() {
   try {
-    const roles = await db.query.role.findMany();
+    const roles = await db.query.role.findMany({
+      with: {
+        permissions: {
+          with: {
+            permission: true,
+          },
+        },
+      },
+    });
     return NextResponse.json(roles);
   } catch (error) {
     return NextResponse.json(

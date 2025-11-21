@@ -6,6 +6,7 @@ export interface Role {
   displayName: string;
   description?: string;
   isSystem: boolean;
+  permissions?: { permission: Permission }[];
 }
 
 export interface Permission {
@@ -29,6 +30,7 @@ export interface MenuItem {
   isExternal: boolean;
   metadata?: Record<string, any>;
   children?: MenuItem[];
+  roles?: { role: Role }[];
 }
 
 export interface User {
@@ -63,12 +65,55 @@ export const rbacService = {
     const response = await apiClient.get<MenuItem[]>("/rbac/menus");
     return response.data;
   },
+  getUserMenus: async (userId: string) => {
+    const response = await apiClient.get<MenuItem[]>(
+      `/rbac/users/${userId}/menus`
+    );
+    return response.data;
+  },
   createMenu: async (data: Partial<MenuItem>) => {
     const response = await apiClient.post<MenuItem>("/rbac/menus", data);
     return response.data;
   },
+  updateMenu: async (
+    id: string,
+    data: Partial<MenuItem> & { roles?: string[] }
+  ) => {
+    const response = await apiClient.put<MenuItem>(`/rbac/menus/${id}`, data);
+    return response.data;
+  },
+  deleteMenu: async (id: string) => {
+    const response = await apiClient.delete(`/rbac/menus/${id}`);
+    return response.data;
+  },
   getUsers: async () => {
     const response = await apiClient.get<User[]>("/rbac/users");
+    return response.data;
+  },
+  updateUser: async (id: string, data: { roles: string[] }) => {
+    const response = await apiClient.put(`/rbac/users/${id}`, data);
+    return response.data;
+  },
+  updateRole: async (
+    id: string,
+    data: Partial<Role> & { permissions?: string[] }
+  ) => {
+    const response = await apiClient.put<Role>(`/rbac/roles/${id}`, data);
+    return response.data;
+  },
+  deleteRole: async (id: string) => {
+    const response = await apiClient.delete(`/rbac/roles/${id}`);
+    return response.data;
+  },
+  updatePermission: async (id: string, data: Partial<Permission>) => {
+    const response = await apiClient.put<Permission>(
+      `/rbac/permissions/${id}`,
+      data
+    );
+    return response.data;
+  },
+  deletePermission: async (id: string) => {
+    const response = await apiClient.delete(`/rbac/permissions/${id}`);
     return response.data;
   },
 };

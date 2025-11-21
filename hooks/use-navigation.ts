@@ -12,6 +12,7 @@ import {
 } from "@/lib/navigation-transformer";
 import { useQuery } from "@tanstack/react-query";
 import { rbacService } from "@/services/rbac-service";
+import { useSession } from "@/hooks/use-session";
 
 /**
  * Hook untuk mendapatkan navigation items dengan active state
@@ -19,20 +20,29 @@ import { rbacService } from "@/services/rbac-service";
  */
 export function useNavigation() {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const userId = session?.user?.id;
 
   const { data: menuItems, isLoading } = useQuery({
-    queryKey: ["menus"],
-    queryFn: rbacService.getMenus,
+    queryKey: ["menus", userId],
+    queryFn: () =>
+      userId ? rbacService.getUserMenus(userId) : Promise.resolve([]),
+    enabled: !!userId,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const activeNavigation = useMemo(() => {
     let navItems: NavigationItem[] = [];
 
-    if (menuItems && menuItems.length > 0) {
+    // If we have menu items from API (even empty array), use them
+    if (menuItems) {
       navItems = transformMenuItemsToNavigationItems(menuItems);
     } else {
-      // Fallback to static navigation if no menus from API
+      // Fallback to static navigation ONLY if we haven't fetched anything yet
+      // or if there is no user session (public access?)
+      // But since this is dashboard, we probably want to show nothing or static if loading?
+      // To avoid hydration mismatch, we should default to staticNavigation on server/initial render
+      // and then switch to menuItems when available.
       navItems = staticNavigation.flat();
     }
 

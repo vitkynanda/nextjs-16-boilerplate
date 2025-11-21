@@ -41,6 +41,7 @@ export interface TreeMenuItem {
 export interface SearchItem {
   id: string;
   label: string;
+  transKey?: string;
   icon?: LucideIcon;
   url: string;
 }
@@ -79,6 +80,7 @@ export function transformToTreeMenuItems(
  */
 export interface SearchGroup {
   heading: string;
+  transKey?: string;
   items: SearchItem[];
 }
 
@@ -110,6 +112,7 @@ export function flattenNavigationForSearch(
         result.push({
           id: itemUrl,
           label: item.title,
+          transKey: item.transKey,
           icon: item.icon,
           url: itemUrl,
         });
@@ -147,6 +150,7 @@ export function groupNavigationForSearch(
         // Start new group
         currentGroup = {
           heading: item.title,
+          transKey: item.transKey,
           items: [],
         };
         return;
@@ -169,6 +173,7 @@ export function groupNavigationForSearch(
         const searchItem: SearchItem = {
           id: itemUrl,
           label: item.title,
+          transKey: item.transKey,
           icon: item.icon,
           url: itemUrl,
         };

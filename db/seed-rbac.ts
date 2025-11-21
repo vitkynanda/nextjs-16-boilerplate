@@ -362,6 +362,20 @@ const adminPermissions = {
   metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.permissions" },
 };
 
+const adminMenus = {
+  id: nanoid(),
+  name: "admin-menus",
+  displayName: "Menus",
+  description: "Menu management",
+  path: "/dashboard/admin/menus",
+  icon: null,
+  order: 4,
+  parentId: adminPanel.id,
+  isActive: true,
+  isExternal: false,
+  metadata: { type: "NAV_TYPE_ITEM", transKey: "navigation.admin.menus" },
+};
+
 const menus = [
   platformTitle,
   playground,
@@ -374,6 +388,7 @@ const menus = [
   adminUsers,
   adminRoles,
   adminPermissions,
+  adminMenus,
 ];
 
 // ==================== Role-Permission Mapping ====================
@@ -419,6 +434,7 @@ const roleMenuMapping = {
     "admin-users",
     "admin-roles",
     "admin-permissions",
+    "admin-menus",
   ],
   manager: [
     "platform-title",

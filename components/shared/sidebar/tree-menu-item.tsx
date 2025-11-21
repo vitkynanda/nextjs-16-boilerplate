@@ -15,10 +15,16 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { NAV_TYPE_TITLE } from "@/constants/navigation";
 import type { TreeMenuItem } from "@/lib/navigation-transformer";
 import { useTranslations } from "next-intl";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Re-export the type for convenience
 export type { TreeMenuItem };
@@ -35,6 +41,7 @@ export function TreeMenuItemComponent({
   defaultOpen,
 }: TreeMenuItemProps) {
   const t = useTranslations();
+  const { isMobile, state } = useSidebar();
 
   const title = item.transKey ? t(item.transKey) : item.title;
   const hasChildren = item.items && item.items.length > 0;
@@ -51,18 +58,29 @@ export function TreeMenuItemComponent({
         className="group/collapsible"
       >
         <SidebarMenuItem>
-          <CollapsibleTrigger asChild>
-            <SidebarMenuButton tooltip={title} isActive={item.isActive}>
-              {item.icon && <item.icon />}
-              <span>{title}</span>
-              {item.badge && (
-                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-md bg-sidebar-primary px-1 text-xs text-sidebar-primary-foreground">
-                  {item.badge}
-                </span>
-              )}
-              <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-            </SidebarMenuButton>
-          </CollapsibleTrigger>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton isActive={item.isActive}>
+                  {item.icon && <item.icon />}
+                  <span>{title}</span>
+                  {item.badge && (
+                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-md bg-sidebar-primary px-1 text-xs text-sidebar-primary-foreground">
+                      {item.badge}
+                    </span>
+                  )}
+                  <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+            </TooltipTrigger>
+            <TooltipContent
+              side="right"
+              align="center"
+              hidden={state !== "collapsed" || isMobile}
+            >
+              {title}
+            </TooltipContent>
+          </Tooltip>
           <CollapsibleContent className="overflow-hidden transition-all duration-200 data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
             <SidebarMenuSub>
               {item.items?.map((subItem) => (
